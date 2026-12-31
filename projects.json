@@ -1,0 +1,7 @@
+{
+ "Somali clothing classifier": {
+  "file": "ml1_svm.joblib",
+  "input": "features",
+  "classes": ["Funaanad", "Jaakad", "Jeenis", "Shaati", "Surwaal", "Suut"]
+ }
+}

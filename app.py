@@ -1,4 +1,4 @@
-"""Aqoonsiga dharka Soomaaliyeed: geli sawir, hel nooca dharka, boqolleyda iyo macluumaadka sawirka."""
+"""Labbis: geli sawir, hel nooca dharka, boqolleyda iyo macluumaadka sawirka."""
 import io
 from pathlib import Path
 import numpy as np, pandas as pd, streamlit as st
@@ -22,6 +22,7 @@ INFO = {  # Ingiriis, maxaa lagu gartaa, goorma la isticmaalaa, sida lagu kala s
              "Aroosyada, xafiiska iyo munaasabadaha waaweyn.", "Haddii ay leedahay siib ama ay jeenis tahay, waa jaakad."),
 }
 OTHER = [("dirac ama dhar dumar oo dheer", "Dirac / dhar dumar"), ("goonno", "Goonno"), ("kabo", "Kabo"), ("koofiyad", "Koofiyad"), ("surwaal gaaban", "Surwaal gaaban"), ("shay kale", "Shay kale")]
+SCREEN = [664, 782, 851, 916, 917, 921, 922]   # monitor, screen, television, web site, comic book, book jacket, menu
 GARMENTS = [399, 400, 411, 457, 474, 501, 568, 578, 608, 610, 614, 617, 655, 697, 735, 824, 834, 841, 869, 887, 906]   # clothes among the ImageNet numbers
 KINDS = {  # groups of ImageNet numbers, used only to name a photo that is not clothing
     "xayawaan": range(398), "cunto ama cabitaan": range(924, 970), "ubax ama dhir": range(984, 998), "muuqaal dabiici ah": range(970, 981),
@@ -87,10 +88,11 @@ def other(p, seen):
 def predict(im):
     """One garment: (class, probability of each class), or (None, description) when the photo shows something else."""
     f = checker.features(im).mean((0, 1)); k = checker.kinds(f); p = np.exp(k); seen = checker.imagenet(f); suit = seen[[834, 906, 457, 982]].sum() >= .5   # suit, tie, bow tie, groom
-    if p[6:].sum() >= .5 and not suit: return None, other(p, seen)
+    own = checker.familiar(f)                                                          # looks like the project's photos: refused only for another kind of garment, or when almost certain
+    if not suit and (p[6:11].sum() >= .5 or p[11] > .8 or p[11] > .5 and seen[SCREEN].sum() > .2 if own else p[6:].sum() >= .5): return None, other(p, seen)
     if suit: k[5] = max(k[5], k[:6].max() + 1.2)
     z = k[:6] - np.log(np.exp(k[:6]).sum()); mix, t_own, t_new = checker.load()["mix"]
-    if checker.familiar(f) and not suit: z = t_own * (mix * z + (1 - mix) * svm(im))           # the project's SVM votes on photos like its own training photos
+    if own and not suit: z = t_own * (mix * z + (1 - mix) * svm(im))           # the project's SVM votes on photos like its own training photos
     else: z = t_new * z
     e = np.exp(z - z.max()); e /= e.sum(); return CLASSES[int(e.argmax())], e
 
@@ -171,8 +173,9 @@ def show(file_name, raw):
     return rows
 
 if __name__ == "__main__":
-    st.set_page_config(page_title="Aqoonsiga Dharka Soomaaliyeed", layout="wide")
-    st.title("Aqoonsiga Dharka Soomaaliyeed")
+    st.set_page_config(page_title="Labbis: dharka suuqa Soomaaliya", layout="wide")
+    st.title("Labbis")
+    st.subheader("Baro dharka suuqa Soomaaliya, hal sawir ku filan")
     st.write("Geli hal sawir ama sawirro badan. App-ku wuxuu garanayaa lix nooc: Funaanad, Jaakad, Jeenis, Shaati, Surwaal iyo Suut. Wixii kale wuxuu ku sheegayaa inay ka baxsan yihiin.")
     photo, data = st.tabs(["Aqoonso sawir", "Xogta dataset-ka"])
     with photo:
@@ -190,11 +193,11 @@ if __name__ == "__main__":
             st.dataframe(table, hide_index=True)
             st.download_button("Soo deji natiijada (CSV)", table.to_csv(index=False).encode("utf-8-sig"), "natiijo.csv", "text/csv")
     with data:
-        st.write("Dataset-ku wuxuu leeyahay 4,476 sawir oo nadiif ah iyo lix nooc: 942 sawir oo online laga helay, 534 sawir oo la habeeyay, iyo 3,000 nuqul oo midabka laga beddelay.")
+        st.write("**Labbis** waa dataset laga sameeyay dharka dukaamada Soomaaliyeed iibiyaan. Wuxuu leeyahay 4,476 sawir oo nadiif ah iyo lix nooc: 942 sawir oo online laga helay, 534 sawir oo la habeeyay, iyo 3,000 nuqul oo midabka laga beddelay.")
         st.bar_chart(DATASET["Sawirro"]); st.dataframe(DATASET)
         for c, (english, how, use, rule) in INFO.items(): st.markdown(f"**{c} ({english}).** {how} {rule}")
         st.write("Sawirrada waxaa loo qaybiyay 70% tababar, 15% hubin iyo 15% tijaabo. Nuqullada hal dhar isku qayb ayay wada galeen. "
                  "Khaladaadka ugu badan: Jaakad oo Funaanad loo maleeyay (15), Shaati oo Jaakad loo maleeyay (11) iyo Funaanad oo Jaakad loo maleeyay (9).")
         st.write("Qaybta cusub waxaa lagu baray sawirro furan oo kale: Clothing dataset (Alexey Grigorev), Clothing Co-Parsing (dad dhar xiran) iyo ImageNet (hal sawir nooc kasta).")
-    st.caption("Dharka oo keligiis ah: 693 sawir oo tijaabo ah 91% ayuu saxay (SVM-ka mashruuca keligiis: 87.9%). Qof dhar xiran: 71% nooca koowaad, 92% labada nooc ee ugu sarreeya. "
+    st.caption("Dharka oo keligiis ah: 693 sawir oo tijaabo ah 92% ayuu saxay (SVM-ka mashruuca keligiis: 87.9%). Qof dhar xiran: 71% nooca koowaad, 92% labada nooc ee ugu sarreeya. "
                "Walxaha aan dhar ahayn 98% wuu diiday. Wejiga waxaa loo raadiyaa si dharka loo helo oo keliya, qofka cidda uu yahay lama aqoonsado.")

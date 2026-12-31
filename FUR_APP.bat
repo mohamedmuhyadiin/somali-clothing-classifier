@@ -1,5 +1,5 @@
 @echo off
-title Aqoonsiga Dharka Soomaaliyeed
+title Labbis
 cd /d "%~dp0"
 if exist "C:\ProgramData\anaconda3\Scripts\activate.bat" call "C:\ProgramData\anaconda3\Scripts\activate.bat"
 if exist "%USERPROFILE%\anaconda3\Scripts\activate.bat" call "%USERPROFILE%\anaconda3\Scripts\activate.bat"

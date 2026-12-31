@@ -1,4 +1,6 @@
-# Somali Clothing Image Classifier
+# Labbis: Somali market clothing classifier
+
+Online: https://final-project-dataset-somali-cloth-dataset-using-ml-nliyzdayul.streamlit.app
 
 The app takes one or more photos and shows the garment class, the percentage, information in Somali, and the part of the photo that decided the answer. It says so when a photo is not one of the six classes. When several faces are visible, each person's upper body gets its own answer. It never identifies people.
 
@@ -15,13 +17,15 @@ How it works:
 | Test on held-out images | Result |
 |---|---|
 | Project SVM alone, 693 project images | 87.9% |
-| App, same images | 90.8% |
+| App, same images | 91.6% |
 | Objects that are not garments, rejected (513 images) | 98% |
 | People: right class first (166 photos, upper-body classes) | 71% |
 | People: right class in the first two | 92% |
 | People with clothes, wrongly called bare (120 photos) | 2 of 120 |
 
 The bare-chest check was fitted on skin and clothing areas of Clothing Co-Parsing and tried on only a few photos of bare chests. It misses people seen from the side. The 71% and 92% were measured before this check was added.
+
+The layer for garment photos was also trained with changed colours, zoomed parts and flipped copies of the training photos. A pink folded shirt in 26 colour versions was read as Shaati 23 times.
 
 After these tests the layers were trained again with all outside images; the project's validation and test images were never used for training.
 

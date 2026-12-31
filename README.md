@@ -1,31 +1,28 @@
 # Somali Clothing Image Classifier
 
-Machine Learning course project, Master of Data Science, SIMAD University, 2026.
+The app takes one or more photos and shows the garment class, the percentage, information in Somali, and the part of the photo that decided the answer. It says so when a photo is not one of the six classes. When several faces are visible, each person's upper body gets its own answer. It never identifies people.
 
-Student: Mohamed Muhyadin Sufi (Eng Carab). Lecturer: Dr. Fu'aad Misre Hassan.
+- Windows: double-click `FUR_APP.bat`.
+- Any computer: `pip install -r requirements.txt`, then `streamlit run app.py`.
 
-The Streamlit app takes one product photo and predicts its class: Funaanad (T-shirt), Jaakad (jacket), Jeenis (jeans), Shaati (shirt), Surwaal (trousers) or Suut (suit).
+How it works:
 
-## Results on the test set (693 images)
+1. `faces.py` looks for visible faces, only to know where the clothes are.
+2. Photo with people: `checker.py` looks at the chest and the neck area below each face (and the legs when they show). Hats, glasses, the face and the background are left out. `skin.py` compares the chest with the skin of the same face; a bare chest gets no class. A collar or lapels with a tie under an outer layer is called a suit.
+3. Photo of a garment: `checker.py` decides whether it is one of the six classes. The project SVM (`model.npz`, `features.py`) adds 40% of the vote, only when the photo looks like the project's own photos.
+4. The red area is the class activation map of `checker.py`.
 
-| Model | Macro-F1 |
+| Test on held-out images | Result |
 |---|---|
-| SVM on HOG, LBP, GLCM, HSV and shape features (used in the app) | 0.857 |
-| Random Forest | 0.750 |
-| CNN from scratch | 0.648 |
-| KNN on 32 x 32 pixels | 0.543 |
+| Project SVM alone, 693 project images | 87.9% |
+| App, same images | 90.8% |
+| Objects that are not garments, rejected (513 images) | 98% |
+| People: right class first (166 photos, upper-body classes) | 71% |
+| People: right class in the first two | 92% |
+| People with clothes, wrongly called bare (120 photos) | 2 of 120 |
 
-SVM accuracy is 87.9%. The cleaned data has 4,476 images, and 3,000 of them are recoloured copies, so real shop photos may give different results.
+The bare-chest check was fitted on skin and clothing areas of Clothing Co-Parsing and tried on only a few photos of bare chests. It misses people seen from the side. The 71% and 92% were measured before this check was added.
 
-## Files
+After these tests the layers were trained again with all outside images; the project's validation and test images were never used for training.
 
-- `app.py`: the Streamlit app
-- `features.py`: feature extraction
-- `ml1_svm.joblib`: the trained SVM
-- `projects.json`: model path and class names
-- `requirements.txt`: package versions
-
-## Run on your computer
-
-    pip install -r requirements.txt
-    streamlit run app.py
+Outside data: EfficientNet-Lite0 weights (efficientnet_lite0_pytorch_model, Apache 2.0); MTCNN face detector weights (facenet-pytorch, MIT); Clothing dataset and its small version by Alexey Grigorev; Clothing Co-Parsing by Yang, Luo and Lin (Apache 2.0); ImageNet sample images (EliSchwartz on GitHub). No image from these sources is stored here.

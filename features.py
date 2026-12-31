@@ -1,5 +1,7 @@
 """Feature extraction shared by the notebook (Task 4) and the deployed app (Task 9)."""
-import numpy as np, cv2
+import numpy as np
+try: import cv2
+except ImportError: import cv2_lite as cv2
 from skimage.feature import local_binary_pattern, graycomatrix, graycoprops, hog
 
 SIZE = 128
@@ -49,7 +51,7 @@ def f_domain(a):
     placket = gx[int(.3*n):int(.7*n), int(.44*n):int(.56*n)].mean() / (gx.mean() + 1e-6)   # zip / button line
     collar = g[int(.12*n):int(.35*n), int(.38*n):int(.62*n)].std()                          # collar, lapel, tie
     symmetry = np.nan_to_num(np.corrcoef(g.ravel(), g[:, ::-1].ravel())[0, 1])
-    sleeve = np.linalg.norm((r(.55, .7, .12, .25) + r(.55, .7, .75, .88)) / 2 - bg)          # long sleeves reach here
+    sleeve = np.linalg.norm((r(.55, .7, .12, .25) + r(.55, .7, .75, .88)) / 2 - bg)         # long sleeves reach here
     return np.array([centre_bg, leg_gap, placket, collar, symmetry, sleeve]), ["dom_centre_bg", "dom_leg_gap", "dom_placket", "dom_collar", "dom_symmetry", "dom_sleeve"]
 
 GROUPS = {"HSV histogram": f_hsv, "Colour moments": f_moments, "Texture (LBP+GLCM)": f_texture, "HOG": f_hog, "Domain-specific": f_domain}
